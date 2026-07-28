@@ -7,9 +7,6 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
-      vars:
-        APP_ID: com.eatwhat.app
-        APP_NAME: 吃点啥
     triggering:
       events:
         - push
@@ -20,21 +17,25 @@ workflows:
           include: false
     scripts:
       - name: 安装依赖
-        script: flutter pub get
-      - name: 设置版本号
+        script: |
+          flutter pub get
+          cd ios && pod install && cd ..
+      - name: 注入占位 Team ID（无签名编译）
+        script: |
+          sed -i '' 's/DEVELOPMENT_TEAM = "";/DEVELOPMENT_TEAM = 0000000000;/g' ios/Runner.xcodeproj/project.pbxproj
+      - name: 编译 iOS
         script: |
           flutter build ios --release --no-codesign
-      - name: 创建 IPA
+      - name: 打包 IPA
         script: |
           mkdir -p build/ios/ipa
           cd build/ios/iphoneos
           mkdir -p Payload
           cp -r Runner.app Payload/
-          zip -r ../../../build/ios/ipa/吃点啥.ipa Payload
+          zip -r ../../ipa/吃点啥.ipa Payload
     artifacts:
       - build/ios/ipa/*.ipa
-      - build/**/Runner.ipa
+      - build/ios/iphoneos/**/*.app
     publishing:
       email:
-        recipients:
-          - your-email@example.com
+        recipients: []

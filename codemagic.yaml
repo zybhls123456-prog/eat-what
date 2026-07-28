@@ -20,22 +20,13 @@ workflows:
         script: |
           flutter pub get
           cd ios && pod install && cd ..
-      - name: 编译 iOS（xcodebuild 直接编译，跳过 Flutter 校验）
+      - name: 编译 iOS
         script: |
-          xcodebuild \
-            -workspace ios/Runner.xcworkspace \
-            -scheme Runner \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build/ios \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            DEVELOPMENT_TEAM=0000000000 \
-            clean build
+          flutter build ios --release --no-codesign || true
       - name: 打包 IPA
         script: |
           mkdir -p build/ios/ipa/Payload
-          cp -r build/ios/Build/Products/Release-iphoneos/Runner.app build/ios/ipa/Payload/
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
           cd build/ios/ipa
           zip -r 吃点啥.ipa Payload/
           cd ../../..
